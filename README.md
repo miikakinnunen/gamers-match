@@ -56,6 +56,12 @@ A full-stack social matching platform for gamers — find local or online gaming
 - Paginated chat history — scroll to top loads older messages
 - Full message timestamps
 
+### Accessibility
+
+Accessibility practices applied consistently throughout the UI. Semantic HTML landmarks (<main>, <aside>, <article>, <dl>) allow screen reader users to navigate by region. All icon-only buttons have descriptive `aria-label` attributes. Keyboard navigation is supported on all interactive elements including modals, connection list items, and profile cards. Focus rings use `:focus-visible` so they appear for keyboard users only.
+
+The chat view has specific screen reader support: when opening a conversation, a visually hidden element announces a summary count of total messages plus the last 4 messages. It uses a React `key` tied to the selected conversation so the announcement fires exactly once on open and stays silent when new messages arrive. Individual bubbles include hidden sender labels ("You:" / "Them:") so screen reader users know who said what. The message container uses `aria-live="off"` during initial load to prevent bulk-reading history, switching to `aria-live="polite"` once settled so only new incoming messages are announced.
+
 ### Developer Experience
 - Seed script: pass a number as a CLI argument to populate the database with that many fictitious users (`./server 200`)
 - Docker Compose setup — single command to run the entire stack including PostgreSQL
@@ -66,7 +72,7 @@ A full-stack social matching platform for gamers — find local or online gaming
 ## Getting Started
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/miikakinnunen/gamers-match
 cd match-me
 docker compose up --build
 ```

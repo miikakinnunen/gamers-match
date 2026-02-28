@@ -1,7 +1,6 @@
 import React from 'react';
 import { useAuth } from '../../components/auth/authContext';
 import { useNavigate } from 'react-router-dom';
-import "../../css/Home.css";
 
 const LoginPrompt = () => {
 	const { isUnauthorized, resetUnauthorized } = useAuth();

@@ -22,7 +22,7 @@ const Logout = () => {
   };
   if (!profile) return <></>
   return (
-    <div className="logout-cont">
+    <div className="logout-cont" aria-label="Log out of your account">
       {/* Logout button */}
       <button onClick={handleLogout}>
         <LuLogOut />

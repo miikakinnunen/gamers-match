@@ -1,6 +1,5 @@
 // Mtaches page show matches recommended by the system
 import React, {  useEffect, useState } from 'react';
-import "../css/Matches.css";
 import { useMatches } from "../components/matches/MatchesContext";
 import MatchItem from '../components/matches/MatchItem';
 import { useProfile } from '../components/profile/ProfileContext';

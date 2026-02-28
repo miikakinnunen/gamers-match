@@ -4,7 +4,7 @@ import Loading from '../components/Loading';
 import ConnectionItem from '../components/connections/ConnectionItem';
 import chatService from '../../src/services/chatService';
 import InfoBarItem from '../components/connections/InfoBarItem';
-import { LuSendHorizonal, LuUserX, LuX, LuCheck, LuMessageSquare } from "react-icons/lu";
+import { LuSendHorizonal, LuUserX, LuX, LuMessageSquare } from "react-icons/lu";
 import { useProfile } from '../components/profile/ProfileContext';
 import ProfileCompletePrompt from '../components/ProfileComplePrompt';
 import connectionService from '../services/connectionService';
@@ -34,7 +34,6 @@ const styles = `
     --transition: 200ms ease;
   }
 
-  /* ── Page shell ── */
   .cx-root {
     height: calc(100vh - 60px);
     background: var(--bg);
@@ -56,7 +55,6 @@ const styles = `
     border-right: 1px solid var(--border);
   }
 
-  /* ── Sidebar ── */
   .cx-sidebar {
     width: var(--sidebar-w);
     flex-shrink: 0;
@@ -113,13 +111,8 @@ const styles = `
     transition: background var(--transition);
   }
 
-  .cx-conn-item:hover > * {
-    background: rgba(255,255,255,0.04);
-  }
-
-  .cx-conn-item.cx-selected > * {
-    background: rgba(232,201,126,0.08);
-  }
+  .cx-conn-item:hover > * { background: rgba(255,255,255,0.04); }
+  .cx-conn-item.cx-selected > * { background: rgba(232,201,126,0.08); }
 
   .cx-conn-empty {
     padding: 2rem 1.25rem;
@@ -128,7 +121,6 @@ const styles = `
     text-align: center;
   }
 
-  /* Badge dots */
   .badge { position: relative; }
 
   .badge.unread::after {
@@ -143,7 +135,6 @@ const styles = `
     border: 2px solid var(--surface);
   }
 
-  /* ── Main chat area ── */
   .cx-main {
     flex: 1;
     display: flex;
@@ -152,7 +143,6 @@ const styles = `
     background: var(--bg);
   }
 
-  /* ── Info bar ── */
   .cx-infobar {
     height: var(--infobar-h);
     display: flex;
@@ -196,26 +186,11 @@ const styles = `
     transition: background var(--transition), border-color var(--transition);
   }
 
-  .cx-remove-btn svg {
-    display: block;
-    flex-shrink: 0;
-    color: #f08080;
-  }
-
-  .cx-remove-btn:hover {
-    background: rgba(240,128,128,0.25);
-    border-color: #f08080;
-    color: #ffaaaa;
-  }
-
+  .cx-remove-btn svg { display: block; flex-shrink: 0; color: #f08080; }
+  .cx-remove-btn:hover { background: rgba(240,128,128,0.25); border-color: #f08080; color: #ffaaaa; }
   .cx-remove-btn:hover svg { color: #ffaaaa; }
+  .cx-remove-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .cx-remove-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  /* ── Message list ── */
   .cx-messages {
     flex: 1;
     overflow-y: auto;
@@ -233,7 +208,6 @@ const styles = `
   .cx-messages::-webkit-scrollbar-track { background: transparent; }
   .cx-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
 
-  /* ── Chat bubbles ── */
   .cx-bubble {
     display: flex;
     flex-direction: column;
@@ -241,15 +215,21 @@ const styles = `
     gap: 0.25rem;
   }
 
-  .cx-bubble.received {
-    align-self: flex-start;
-    align-items: flex-start;
+  /* Visually hidden but readable by screen readers */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .cx-bubble.sent {
-    align-self: flex-end;
-    align-items: flex-end;
-  }
+  .cx-bubble.received { align-self: flex-start; align-items: flex-start; }
+  .cx-bubble.sent { align-self: flex-end; align-items: flex-end; }
 
   .cx-bubble-body {
     padding: 0.6rem 0.9rem;
@@ -280,7 +260,6 @@ const styles = `
     padding: 0 0.25rem;
   }
 
-  /* ── No messages placeholder ── */
   .cx-no-messages {
     flex: 1;
     display: flex;
@@ -292,12 +271,8 @@ const styles = `
     font-size: 0.875rem;
   }
 
-  .cx-no-messages-icon {
-    font-size: 2rem;
-    opacity: 0.2;
-  }
+  .cx-no-messages-icon { font-size: 2rem; opacity: 0.2; }
 
-  /* ── Message input ── */
   .cx-input-bar {
     height: var(--inputbar-h);
     display: flex;
@@ -323,16 +298,8 @@ const styles = `
   }
 
   .cx-input::placeholder { color: var(--text-muted); opacity: 0.6; }
-
-  .cx-input:focus {
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(232,201,126,0.1);
-  }
-
-  .cx-input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  .cx-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(232,201,126,0.1); }
+  .cx-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .cx-send-btn {
     display: flex;
@@ -349,31 +316,12 @@ const styles = `
     transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
   }
 
-  .cx-send-btn svg {
-    display: block;
-    flex-shrink: 0;
-    color: #141414;
-  }
-
-  .cx-send-btn:hover {
-    background: var(--accent-hover);
-    box-shadow: 0 4px 16px rgba(232,201,126,0.3);
-  }
-
+  .cx-send-btn svg { display: block; flex-shrink: 0; color: #141414; }
+  .cx-send-btn:hover { background: var(--accent-hover); box-shadow: 0 4px 16px rgba(232,201,126,0.3); }
   .cx-send-btn:active { transform: scale(0.92); }
+  .cx-send-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .cx-send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
 
-  .cx-send-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  .cx-send-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  /* ── Empty / no connection selected ── */
   .cx-empty-state {
     flex: 1;
     display: flex;
@@ -384,17 +332,9 @@ const styles = `
     color: var(--text-muted);
   }
 
-  .cx-empty-icon {
-    font-size: 2.5rem;
-    opacity: 0.15;
-  }
+  .cx-empty-icon { font-size: 2.5rem; opacity: 0.15; }
+  .cx-empty-label { font-size: 0.9rem; color: var(--text-muted); }
 
-  .cx-empty-label {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
-
-  /* ── Confirm remove modal overlay ── */
   .cx-overlay {
     position: fixed;
     inset: 0;
@@ -440,18 +380,8 @@ const styles = `
     margin: 0;
   }
 
-  .cx-modal-body {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  .cx-modal-actions {
-    display: flex;
-    gap: 0.75rem;
-    margin-top: 0.25rem;
-  }
+  .cx-modal-body { font-size: 0.9rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+  .cx-modal-actions { display: flex; gap: 0.75rem; margin-top: 0.25rem; }
 
   .cx-modal-btn {
     flex: 1;
@@ -470,34 +400,15 @@ const styles = `
   }
 
   .cx-modal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cx-modal-btn-confirm { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .cx-modal-btn-confirm:hover { background: rgba(240,128,128,0.2); border-color: var(--red); }
+  .cx-modal-btn-cancel { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+  .cx-modal-btn-cancel:hover { border-color: var(--text-muted); color: var(--text-primary); }
 
-  .cx-modal-btn-confirm {
-    background: var(--red-bg);
-    color: var(--red);
-    border: 1px solid var(--red-border);
-  }
-  .cx-modal-btn-confirm:hover {
-    background: rgba(240,128,128,0.2);
-    border-color: var(--red);
-  }
-
-  .cx-modal-btn-cancel {
-    background: transparent;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-  }
-  .cx-modal-btn-cancel:hover {
-    border-color: var(--text-muted);
-    color: var(--text-primary);
-  }
-
-  /* ── Mobile responsive ── */
   @media (max-width: 600px) {
     :root { --sidebar-w: 72px; }
-
     .cx-sidebar-header { padding: 1rem 0.75rem; }
-    .cx-sidebar-eyebrow,
-    .cx-sidebar-title { display: none; }
+    .cx-sidebar-eyebrow, .cx-sidebar-title { display: none; }
     .cx-conn-item { padding: 0.1rem 0.4rem; }
   }
 
@@ -524,6 +435,8 @@ const Connections = () => {
   const [scrollLock, setScrollLock] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState([]);
+  const [chatLoaded, setChatLoaded] = useState(false);
+  const [chatAnnouncement, setChatAnnouncement] = useState('');
   const ws = useRef(null);
   const typingTimeout = useRef(null);
 
@@ -590,6 +503,76 @@ const Connections = () => {
     });
   };
 
+  const sendMessage = () => {
+    if (socket && newMessage.trim()) {
+      const messageData = {
+        receiver: selectedConnection,
+        message: newMessage,
+        timestamp: new Date().toISOString(),
+      };
+      socket.send(JSON.stringify(messageData));
+      setNewMessage('');
+    }
+  };
+
+  const handleInputChange = (e) => {
+    setNewMessage(e.target.value);
+    if (ws.current) {
+      ws.current.send(JSON.stringify({
+        receiver: selectedConnection,
+        typing: e.target.value !== '',
+      }));
+    }
+  };
+
+  const handleRemoveConnection = async (e) => {
+    e.preventDefault();
+    try {
+      await connectionService.removeConnection(selectedConnection);
+      alert('Connection removed');
+      fetchConnectionsAndRequests();
+      setShowModal(false);
+    } catch (error) {
+      alert(error);
+    }
+  };
+
+  // Builds a one-time screen reader announcement when the user switches conversations.
+  // Reads a summary (total + unread count) and the last 4 messages.
+  // Intentionally excludes `chats` from deps so it never re-fires on new messages.
+  useEffect(() => {
+    if (!selectedConnection) {
+      setChatLoaded(false);
+      setChatAnnouncement('');
+      return;
+    }
+
+    const msgs = chats?.[selectedConnection];
+
+    if (!msgs || msgs.length === 0) {
+      setChatAnnouncement('No messages yet.');
+      setTimeout(() => setChatLoaded(true), 100);
+      return;
+    }
+
+    const unreadCount = msgs.filter(
+      m => m.sender === selectedConnection && !m.is_read
+    ).length;
+
+    const summary = unreadCount > 0
+      ? `${msgs.length} messages, ${unreadCount} unread.`
+      : `${msgs.length} messages.`;
+
+    const preview = msgs.slice(-4).map(m => {
+      const sender = m.sender === selectedConnection ? 'Them' : 'You';
+      return `${sender}: ${m.message}`;
+    }).join('. ');
+
+    setChatAnnouncement(`${summary} Recent messages: ${preview}`);
+    setTimeout(() => setChatLoaded(true), 100);
+
+  }, [selectedConnection]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     ws.current = new WebSocket(`${wsURL}/chat`);
     setSocket(ws.current);
@@ -635,53 +618,13 @@ const Connections = () => {
     if (!hasFetchedConnections) fetchConnectionsAndRequests();
   }, [fetchConnectionsAndRequests, hasFetchedConnections]);
 
-  // useEffect(() => {
-  //   const handleKeyDown = (e) => {
-  //     if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
-  //   };
-  //   window.addEventListener('keydown', handleKeyDown);
-  //   return () => window.removeEventListener('keydown', handleKeyDown);
-// }, [newMessage]);  
-
   useEffect(() => {
     if (!scrollLock) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chats, selectedConnection]);
 
-  const messages = selectedConnection && chats && chats[selectedConnection] ? chats[selectedConnection] : [];
-
-  const sendMessage = () => {
-    if (socket && newMessage.trim()) {
-      const messageData = {
-        receiver: selectedConnection,
-        message: newMessage,
-        timestamp: new Date().toISOString(),
-      };
-      socket.send(JSON.stringify(messageData));
-      setNewMessage('');
-    }
-  };
-
-  const handleInputChange = (e) => {
-    setNewMessage(e.target.value);
-    if (ws.current) {
-      ws.current.send(JSON.stringify({
-        receiver: selectedConnection,
-        typing: e.target.value !== '',
-      }));
-    }
-  };
-
-  const handleRemoveConnection = async (e) => {
-    e.preventDefault();
-    try {
-      await connectionService.removeConnection(selectedConnection);
-      alert('Connection removed');
-      fetchConnectionsAndRequests();
-      setShowModal(false);
-    } catch (error) {
-      alert(error);
-    }
-  };
+  const messages = selectedConnection && chats && chats[selectedConnection]
+    ? chats[selectedConnection]
+    : [];
 
   const [sortedConnections, setSortedConnections] = useState([]);
 
@@ -738,7 +681,6 @@ const Connections = () => {
         {/* ── Sidebar ── */}
         <aside className="cx-sidebar" aria-label="Connections list">
           <div className="cx-sidebar-header">
-
             <h1 className="cx-sidebar-title">Connections</h1>
           </div>
 
@@ -802,13 +744,25 @@ const Connections = () => {
                 </button>
               </div>
 
-              {/* Messages */}
+              {/* Announces chat summary + last 4 messages once when conversation
+                  opens. Key forces a fresh DOM node on each conversation switch
+                  so the announcement fires exactly once, then goes silent. */}
+              <span
+                key={`announcement-${selectedConnection}`}
+                className="sr-only"
+                role="status"
+                aria-live="polite"
+              >
+                {chatAnnouncement}
+              </span>
+
+              {/* Messages — silent during initial load, live once settled */}
               <div
                 className="cx-messages"
-                onScroll={handleScroll}
                 role="log"
                 aria-label="Chat messages"
-                aria-live="polite"
+                aria-live={chatLoaded ? "polite" : "off"}
+                onScroll={handleScroll}
               >
                 {messages.length > 0 ? (
                   messages.map((message, index) => (
@@ -817,9 +771,15 @@ const Connections = () => {
                       className={`cx-bubble ${message.sender === selectedConnection ? 'received' : 'sent'}`}
                     >
                       <div className="cx-bubble-body">
-                        <p>{message.message}</p>
+                        <p>
+                          {/* Hidden sender label for screen readers */}
+                          <span className="sr-only">
+                            {message.sender === selectedConnection ? 'Them' : 'You'}:
+                          </span>
+                          {message.message}
+                        </p>
                       </div>
-                      <span className="cx-timestamp">
+                      <span className="cx-timestamp" aria-hidden="true">
                         {new Date(message.timestamp).toLocaleString()}
                       </span>
                     </div>

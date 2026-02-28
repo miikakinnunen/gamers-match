@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import CityPicker from './CityPicker';
-import "../../css/Profile.css";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap');

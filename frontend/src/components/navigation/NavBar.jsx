@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-
-import "../../css/Navigation.css";
 import Logout from '../auth/Logout';
 
 const styles = `

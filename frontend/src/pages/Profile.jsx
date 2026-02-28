@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import "../css/Profile.css";
 import { useProfile } from "../components/profile/ProfileContext";
 import UserProfile from "../components/profile/UserProfile";
 import SetupProfile from "../components/profile/SetupProfile";

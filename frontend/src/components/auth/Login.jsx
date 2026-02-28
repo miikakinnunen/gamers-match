@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-import "../../css/Home.css";
 import authService from "../../services/authService";
 
 const styles = `
