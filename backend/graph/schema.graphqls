@@ -1,0 +1,73 @@
+
+type User {
+  id: ID!
+  name: String!
+  profilepic: String!
+  bio: Bio!
+  profile: Profile!
+}
+
+type Bio {
+  city: String!
+  languages: String!
+  interests: String!
+  local: Boolean!
+  Online: Boolean!
+  user: User!
+}
+
+type Profile {
+  aboutme: String!
+  user: User!
+}
+
+type Subscription {
+  connectionRequestReceived: GraphConnectionRequest!
+}
+
+
+type GraphConnectionRequest {
+  fromUser: User!
+  status: String!
+}
+
+type ChatHistory {
+  id: ID!
+  name: String!
+  chats: [Chat!]!
+}
+
+type Chat {
+  sender: String!
+  receiver: String!
+  message: String!
+  timestamp: String!
+  is_read: Boolean!
+
+}
+
+type Mutation {
+  register(email: String!, password: String!): String!
+  login(email: String!, password: String!): String!
+  createProfile(username: String!, city: String!, local: Boolean!, online: Boolean!, radius: String!, aboutMe: String!, languages: String!, interests: String!): String!
+  updateProfile(username: String, city: String, local: Boolean, online: Boolean, radius: String, aboutMe: String, languages: String, interests: String): String!
+  dismissRecommendation(id: String!): String!
+  requestConnection(id: String!): String!
+  acceptRequest(id: String!): String!
+  removeRequest(id: String!): String!
+  removeConnection(id: String!): String!
+  sendMessage(id: String!, message: String!): String!
+}
+
+type Query {
+  user(id: ID!): User!      # Get a User by ID
+  bio(id: ID!): Bio!        # Get a Bio by ID
+  profile(id: ID!): Profile! # Get a Profile by ID
+  me: User!                 # Get the current logged-in user
+  myBio: Bio!               # Get the current user's Bio
+  myProfile: Profile!       # Get the current user's Profile
+  recommendations: [User!]! # Get a list of recommended users
+  connections: [User!]!     # Get a list of users that are connected
+  connectionRequests: [User!]! #List of users who have sent connection request
+  chatHistory(id: ID!): ChatHistory!
+}

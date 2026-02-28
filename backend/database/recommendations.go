@@ -1,0 +1,108 @@
+package database
+
+import (
+	"database/sql"
+	"fmt"
+)
+
+func GetRecommendations(db *sql.DB, user_id int) ([]int, error) {
+	var recommendations []int
+
+	rows, err := db.Query(`
+		SELECT u2.id
+		FROM users u
+		JOIN user_interests ui1 ON ui1.user_id = u.id
+		JOIN user_languages l1 ON l1.user_id = u.id
+		JOIN user_interests ui2 ON ui1.interest_id = ui2.interest_id
+		JOIN users u2 ON u2.id = ui2.user_id
+		LEFT JOIN dismisses d ON d.user_id = $1 AND d.dismissed_id = u2.id
+		JOIN user_languages l2 ON l2.user_id = u2.id
+		WHERE u.id = $1
+		  AND u2.id != $1
+		  AND l2.language_id = l1.language_id
+		  AND d.dismissed_id IS NULL
+		  AND (
+				(u.local = TRUE AND u2.local = TRUE AND LOWER(u.city) = LOWER(u2.city)) 
+				OR (u.online = TRUE AND u2.online = TRUE)
+		  )
+		GROUP BY u2.id
+		ORDER BY COUNT(ui2.interest_id) DESC
+		LIMIT 10
+	`, user_id)
+
+	if err != nil {
+		return nil, fmt.Errorf("unable to query recommendations: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var recommendedID int
+		if err := rows.Scan(&recommendedID); err != nil {
+			return nil, fmt.Errorf("error scanning recommendations: %w", err)
+		}
+		recommendations = append(recommendations, recommendedID)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating over recommendations: %w", err)
+	}
+
+	return recommendations, nil
+}
+
+func DismissRecommendation(db *sql.DB, user_id, recommendation_id int) error {
+	_, err := db.Exec(`
+		INSERT INTO dismisses (user_id, dismissed_id)
+		VALUES ($1, $2)
+	`, user_id, recommendation_id)
+
+	if err != nil {
+		return fmt.Errorf("error dismissing recommendation: %w", err)
+	}
+
+	return nil
+}
+
+func GetRecommendationsByRadius(db *sql.DB, user_id int) ([]int, error) {
+	var recommendations []int
+
+	rows, err := db.Query(`
+		SELECT u2.id
+		FROM users u
+		JOIN user_interests ui1 ON ui1.user_id = u.id
+		JOIN user_languages l1 ON l1.user_id = u.id
+		JOIN user_interests ui2 ON ui1.interest_id = ui2.interest_id
+		JOIN users u2 ON u2.id = ui2.user_id
+		LEFT JOIN dismisses d ON d.user_id = $1 AND d.dismissed_id = u2.id
+		JOIN user_languages l2 ON l2.user_id = u2.id
+		WHERE u.id = $1
+		  AND u2.id != $1
+		  AND l2.language_id = l1.language_id
+		  AND d.dismissed_id IS NULL
+		  AND (
+				(u.local = TRUE AND u2.local = TRUE) 
+				OR (u.online = TRUE AND u2.online = TRUE)
+		  )
+		GROUP BY u2.id
+		ORDER BY COUNT(ui2.interest_id) DESC
+	`, user_id)
+
+	if err != nil {
+		return nil, fmt.Errorf("unable to query recommendations: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var recommendedID int
+		if err := rows.Scan(&recommendedID); err != nil {
+			return nil, fmt.Errorf("error scanning recommendations: %w", err)
+		}
+		recommendations = append(recommendations, recommendedID)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating over recommendations: %w", err)
+	}
+
+	return recommendations, nil
+}
