@@ -91,6 +91,7 @@ func GenerateRandoms(db *sql.DB) {
 			email, password, profiledone, username, city, local, online, "/profile-photo/placeholder.png", "Yeah")
 		if err != nil {
 			println("Database already has data, skipping user population...")
+			println(err)
 			return
 		}
 

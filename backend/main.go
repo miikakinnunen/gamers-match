@@ -55,7 +55,7 @@ func main() {
 		Cache: lru.New[string](100),
 	})
 
-	if len(os.Args) > 1 && os.Args[2] == "-d" {
+	if len(os.Args) > 1 && os.Args[1] == "-d" {
 		db = database.InitDB(false)
 		mux.Handle("/", playground.Handler("GraphQL Playground", "/query"))
 

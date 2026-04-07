@@ -79,6 +79,27 @@ func UpdateProfileHandler(db *sql.DB) http.HandlerFunc {
 			http.Error(w, dbErr.Error(), http.StatusInternalServerError)
 			return
 		}
+
+		combinedText, err := generateCombinedEmbedding(profileRequest.AboutMe, profileRequest.Interests)
+		if err != nil {
+			// Log error but continue - embedding is not critical for profile update
+			fmt.Printf("Warning: Failed to generate combined text for embedding: %v\n", err)
+		} else {
+			// Generate embedding vector
+			embedding, err := generateEmbeddings(combinedText)
+			if err != nil {
+				// Log error but continue - embedding is not critical for profile update
+				fmt.Printf("Warning: Failed to generate embedding: %v\n", err)
+			} else {
+				// Store embedding in database
+				err = storeEmbeddings(db, uid, embedding)
+				if err != nil {
+					// Log error but continue - embedding is not critical for profile update
+					fmt.Printf("Warning: Failed to store embedding: %v\n", err)
+				}
+			}
+		}
+
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"message": "Updated profile succesfully"})
 	}

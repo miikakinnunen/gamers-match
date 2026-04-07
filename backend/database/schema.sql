@@ -12,6 +12,12 @@ CREATE TABLE users (
     aboutme VARCHAR(2500)
 );
 
+CREATE TABLE user_embedding (
+    user_id INT REFERENCES users(id) ON DELETE CASCADE,
+    embedding vector(768),
+    embedding_updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE interests (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
