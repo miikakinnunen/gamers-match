@@ -317,20 +317,21 @@ const MatchItem = ({ id }) => {
   useEffect(() => {
     const fetchMatchData = async () => {
       try {
-        const bioResponse = await axiosInstance.get(`${URL}/users/${id}/bio`, { withCredentials: true });
-        const profileResponse = await axiosInstance.get(`${URL}/users/${id}/profile`, { withCredentials: true });
-        const response = Object.assign(bioResponse.data, profileResponse.data);
+        const [bioResponse, profileResponse] = await Promise.all([
+          axiosInstance.get(`${URL}/users/${id}/bio`, { withCredentials: true }),
+          axiosInstance.get(`${URL}/users/${id}/profile`, { withCredentials: true }),
+        ]);
+        const response = {
+          ...bioResponse.data,
+          ...profileResponse.data,
+        };
         setMatchData(response);
       } catch (error) {
         if (error.response) {
-          if (error.response.status === 401) throw new Error("Unauthorized");
-          throw error.response.data;
-        } else if (error.request) {
-          console.error("Error request:", error.request);
-          throw new Error("Network error");
-        } else {
-          console.error("Error:", error.message);
-          throw new Error("Unexpected error");
+          if (error.response.status === 401) {
+            throw new Error("Unauthorized");
+          }
+          throw new Error(error.response.data?.message || "Request failed");
         }
       }
     };

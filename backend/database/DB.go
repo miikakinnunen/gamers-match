@@ -64,20 +64,19 @@ func InitDB(clear bool) *sql.DB {
 
 func dropTables(db *sql.DB) error {
 	dropTablesSQL := `
-		DROP TABLE IF EXISTS user_location CASCADE;
-		DROP TABLE IF EXISTS connection_requests CASCADE;
-		DROP TABLE IF EXISTS chat_history CASCADE;
-		DROP TABLE IF EXISTS connections CASCADE;
-		DROP TABLE IF EXISTS dismisses CASCADE;
-		DROP TABLE IF EXISTS user_interests CASCADE;
-		DROP TABLE IF EXISTS user_languages CASCADE;
-		DROP TABLE IF EXISTS languages CASCADE;
-		DROP TABLE IF EXISTS interests CASCADE;
-		DROP TABLE IF EXISTS users CASCADE;
-		DROP TABLE IF EXISTS languages CASCADE;
-		DROP TABLE IF EXISTS user_languages CASCADE;
-		DROP TABLE IF EXISTS dismisses CASCADE;
-	`
+        -- Drop tables in order of dependency (or use CASCADE)
+        DROP TABLE IF EXISTS user_location CASCADE;
+        DROP TABLE IF EXISTS connection_requests CASCADE;
+        DROP TABLE IF EXISTS chat_history CASCADE;
+        DROP TABLE IF EXISTS connections CASCADE;
+        DROP TABLE IF EXISTS dismisses CASCADE;
+        DROP TABLE IF EXISTS user_interests CASCADE;
+        DROP TABLE IF EXISTS user_languages CASCADE;
+        DROP TABLE IF EXISTS user_embedding CASCADE;
+        DROP TABLE IF EXISTS languages CASCADE;
+        DROP TABLE IF EXISTS interests CASCADE;
+        DROP TABLE IF EXISTS users CASCADE;
+    `
 	_, err := db.Exec(dropTablesSQL)
 	return err
 }

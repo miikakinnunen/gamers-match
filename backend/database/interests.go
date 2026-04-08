@@ -13,6 +13,12 @@ func Addints(db *sql.DB, ints string, user_id int) error {
 
 	//ints = strings.Join(strings.Fields(ints), ",")
 	intslist := strings.Split(ints, ",")
+
+	_, err := db.Exec(`DELETE FROM user_interests WHERE user_id = $1`, user_id)
+	if err != nil {
+		return fmt.Errorf("unable to delete existing interests: %w", err)
+	}
+
 	for _, interest := range intslist {
 		interest = strings.TrimSpace(interest)
 		if interest == "" {

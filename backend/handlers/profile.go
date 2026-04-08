@@ -80,25 +80,28 @@ func UpdateProfileHandler(db *sql.DB) http.HandlerFunc {
 			return
 		}
 
-		combinedText, err := generateCombinedEmbedding(profileRequest.AboutMe, profileRequest.Interests)
-		if err != nil {
-			// Log error but continue - embedding is not critical for profile update
-			fmt.Printf("Warning: Failed to generate combined text for embedding: %v\n", err)
-		} else {
-			// Generate embedding vector
-			embedding, err := generateEmbeddings(combinedText)
+		// 2. Launch the embedding process in a Goroutine (Background)
+		// We pass the data needed into the goroutine so it doesn't rely on the request context
+		go func(userID int, aboutMe string, interests string) {
+			combinedText, err := database.GenerateCombinedEmbedding(aboutMe, interests)
 			if err != nil {
-				// Log error but continue - embedding is not critical for profile update
-				fmt.Printf("Warning: Failed to generate embedding: %v\n", err)
-			} else {
-				// Store embedding in database
-				err = storeEmbeddings(db, uid, embedding)
-				if err != nil {
-					// Log error but continue - embedding is not critical for profile update
-					fmt.Printf("Warning: Failed to store embedding: %v\n", err)
-				}
+				log.Printf("Background Warning: Failed to generate combined text: %v\n", err)
+				return
 			}
-		}
+			fmt.Println("COMBINED EMBEDDINGS: ", combinedText)
+			embedding, err := database.GenerateEmbeddings(combinedText)
+			if err != nil {
+				log.Printf("Background Warning: Failed to generate embedding: %v\n", err)
+				return
+			}
+
+			err = database.StoreEmbeddings(db, userID, embedding)
+			if err != nil {
+				log.Printf("Background Warning: Failed to store embedding: %v\n", err)
+			}
+
+			log.Printf("Background Success: Embedding updated for user %d", userID)
+		}(uid, profileRequest.AboutMe, profileRequest.Interests)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"message": "Updated profile succesfully"})

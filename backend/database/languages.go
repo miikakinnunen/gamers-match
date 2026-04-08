@@ -10,9 +10,17 @@ func AddLanguage(db *sql.DB, languages string, user_id int) error {
 	if languages == "" {
 		return nil
 	}
+	fmt.Println("languages ", languages)
 
 	languages = strings.Join(strings.Fields(languages), ",")
 	languageslist := strings.Split(languages, ",")
+
+	// Delete all existing languages for this user before inserting new ones
+	_, err := db.Exec(`DELETE FROM user_languages WHERE user_id = $1`, user_id)
+	if err != nil {
+		return fmt.Errorf("unable to delete existing languages: %w", err)
+	}
+
 	for _, language := range languageslist {
 		language = strings.TrimSpace(language)
 		if language == "" {

@@ -169,16 +169,27 @@ func AccessCheck(db *sql.DB, userid, profileid int) (bool, error) {
 
 	recommendations, err := GetRecommendations(db, userid)
 	if err != nil {
-		return false, fmt.Errorf("error getting recommendations while checking access: ", err)
+		return false, fmt.Errorf("error getting recommendations while checking access: %w", err)
 	}
 	for _, recommendation := range recommendations {
 		if recommendation == profileid {
 			return true, nil
 		}
 	}
+
 	recommendations, err = GetRecommendationsByRadius(db, userid)
 	if err != nil {
-		return false, fmt.Errorf("error getting recommendations while checking access: ", err)
+		return false, fmt.Errorf("error getting recommendations while checking access: %w", err)
+	}
+	for _, recommendation := range recommendations {
+		if recommendation == profileid {
+			return true, nil
+		}
+	}
+
+	recommendations, err = GetEmbedRecommendations(db, userid)
+	if err != nil {
+		return false, fmt.Errorf("error getting embedded recommendations while checking access: %w", err)
 	}
 	for _, recommendation := range recommendations {
 		if recommendation == profileid {
