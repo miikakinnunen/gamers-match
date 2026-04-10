@@ -62,10 +62,8 @@ func GetRecommendations(db *sql.DB) http.HandlerFunc {
 				recommendations = commonElements(recommendations, nu)
 			}
 		} else {
-			fmt.Println("we are here: 2")
 			recommendations, err = database.GetRecommendations(db, userid)
 			if err != nil {
-				fmt.Println("we are here: ", err)
 				http.Error(w, "Error fetching recommendations", http.StatusInternalServerError)
 			}
 		}
@@ -132,7 +130,6 @@ func GetEmbedRecommendations(db *sql.DB) http.HandlerFunc {
 		} else {
 			recommendations, err = database.GetEmbedRecommendations(db, userid)
 			if err != nil {
-				fmt.Println("we are here: ", err)
 				http.Error(w, "Error fetching recommendations", http.StatusInternalServerError)
 			}
 		}

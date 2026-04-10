@@ -9,12 +9,20 @@ const MatchesContext = createContext(undefined);
 export const MatchesProvider = ({ children }) => {
   const [matches, setMatches] = useState(null); // State to store profile data
   const [loading, setLoading] = useState(true); // State to manage loading status
+  const [showNearbyOnly, setShowNearbyOnly] = useState(false);
+  const [useAIMatches, setUseAIMatches] = useState(false);
   const hasFetchedMatches = useRef(false); // Ref to track if profile has been fetched
   const { setIsUnauthorized } = useAuth(); // Access setIsUnauthorized from AuthContext to handle auth state update
   //fetch the profile data
-  const fetchMatches = useCallback(async (nearby) => {
+  const fetchMatches = useCallback(async (nearby = showNearbyOnly, useAI = useAIMatches) => {
+    setLoading(true);
     try {
-      const matches = await matchService.getMatches(nearby);
+      console.log("use ai?", useAIMatches)
+      const getMatches = useAI ? matchService.getAIMatches : matchService.getMatches;
+      const matches = await getMatches(nearby);
+
+      setShowNearbyOnly(nearby);
+      setUseAIMatches(useAI);
       setMatches(matches);
 
     } catch (error) {
@@ -26,7 +34,9 @@ export const MatchesProvider = ({ children }) => {
       setLoading(false); // Set loading to false after fetching
       hasFetchedMatches.current = true;
     }
-  }, [setIsUnauthorized]);
+  }, [setIsUnauthorized, showNearbyOnly, useAIMatches]);
+
+  
   // Effect to fetch the profile when the component mounts
   useEffect(() => {
     const isAuthenticated = () => {
@@ -34,7 +44,7 @@ export const MatchesProvider = ({ children }) => {
       return localStorage.getItem('token');
     };
     if (isAuthenticated() && !hasFetchedMatches.current) {
-      fetchMatches(false); //fetch matches if authenticated and not already fetched
+      fetchMatches(false, false); //fetch matches if authenticated and not already fetched
     } else {
       setLoading(false);
     }
@@ -48,7 +58,17 @@ export const MatchesProvider = ({ children }) => {
 
   return (
     // Provide profile context values to child components
-    <MatchesContext.Provider value={{ matches, setMatches, loading, clearMatches, fetchMatches }}>
+    <MatchesContext.Provider
+      value={{
+        matches,
+        setMatches,
+        loading,
+        clearMatches,
+        fetchMatches,
+        showNearbyOnly,
+        useAIMatches,
+      }}
+    >
       {children}
     </MatchesContext.Provider>
   );

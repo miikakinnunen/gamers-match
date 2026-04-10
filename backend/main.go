@@ -81,6 +81,7 @@ func main() {
 
 	// returns slice of ints, representing id's of people being recommended
 	mux.HandleFunc("/recommendations", handlers.ValidateJWT(handlers.GetRecommendations(db)))
+	mux.HandleFunc("/ai-recommendation", handlers.ValidateJWT(handlers.GetEmbedRecommendations(db)))
 
 	// returns slice of ints, representing id's of users connections
 	mux.HandleFunc("/connections", handlers.ValidateJWT(handlers.GetConnections(db)))

@@ -87,7 +87,7 @@ func GenerateEmbeddings(text string) ([]float32, error) {
 		if len(result.Embeddings) == 0 || len(result.Embeddings[0]) == 0 {
 			return nil, fmt.Errorf("no embeddings returned from Ollama")
 		}
-		fmt.Println("Printing embeddings: ", result.Embeddings[0])
+
 		return result.Embeddings[0], nil
 	}
 
@@ -190,7 +190,6 @@ func GetEmbedRecommendations(db *sql.DB, userID int) ([]int, error) {
 	defer rows.Close()
 
 	var recommendations []int
-	fmt.Println("starting query...")
 
 	count := 0
 	for rows.Next() {
@@ -202,8 +201,6 @@ func GetEmbedRecommendations(db *sql.DB, userID int) ([]int, error) {
 		}
 		recommendations = append(recommendations, id)
 	}
-
-	fmt.Println("rows returned:", count)
 
 	if err := rows.Err(); err != nil {
 		fmt.Println("error 3")

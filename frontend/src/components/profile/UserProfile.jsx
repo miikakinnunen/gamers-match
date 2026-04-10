@@ -7,6 +7,7 @@ import UploadProfilePictureButton from './UploadProfilePictureButton';
 import profileSetupService from '../../services/profileSetupService';
 import locationService from '../../services/locationService';
 import CityPicker from './CityPicker';
+import { useMatches } from '../matches/MatchesContext';
 
 
 const styles = `
@@ -405,6 +406,7 @@ const styles = `
 
 const UserProfile = () => {
   const { profile, fetchProfile } = useProfile();
+  const { clearMatches } = useMatches();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     email: profile.email ?? '',
@@ -444,6 +446,7 @@ const UserProfile = () => {
       await locationService.sendCityLocation(formData.city);
       const payloadData = { ...formData, radius: parseInt(formData.radius) };
       await profileSetupService.setupProfile(payloadData);
+      clearMatches();
       await fetchProfile();
       setIsEditing(false);
     } catch (error) {
@@ -462,6 +465,7 @@ const UserProfile = () => {
           };
           try {
             await locationService.sendLocation(location);
+            clearMatches();
           } catch (error) {
             console.error('Error updating location:', error);
             alert('Error updating your location.');

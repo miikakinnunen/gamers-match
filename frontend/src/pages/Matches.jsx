@@ -1,5 +1,5 @@
 // Mtaches page show matches recommended by the system
-import React, {  useEffect, useState } from 'react';
+import React from 'react';
 import { useMatches } from "../components/matches/MatchesContext";
 import MatchItem from '../components/matches/MatchItem';
 import { useProfile } from '../components/profile/ProfileContext';
@@ -228,21 +228,16 @@ const styles = `
 
 const Matches = () => {
   const {isProfileComplete} =useProfile();
-  const { matches, loading, fetchMatches } = useMatches(); 
-  const [showNearby, setShowNearby] = useState(false);
-
-  useEffect(() => {
-    if (!matches) {
-      fetchMatches(showNearby);
-    }
-  }, [loading, fetchMatches, matches]);
+  const { matches, fetchMatches, showNearbyOnly, useAIMatches } = useMatches();
   if(!isProfileComplete) return <ProfileCompletePrompt/>;
   //if (loading || !matches) return <div className="matches-page">No matches found. Update your profile to find more matches</div>;
 
   const onNearbyChanged = async (cb) => {
-    setShowNearby(cb.target.checked)
+    fetchMatches(cb.target.checked, useAIMatches);
+  }
 
-    fetchMatches(cb.target.checked);
+  const onAIMatchesChanged = async (cb) => {
+    fetchMatches(showNearbyOnly, cb.target.checked);
   }
 
 
@@ -270,9 +265,25 @@ const Matches = () => {
                 <input
                   type="checkbox"
                   id="nearby-checkbox"
-                  checked={showNearby}
+                  checked={showNearbyOnly}
                   onChange={onNearbyChanged}
                   aria-label="Only show nearby matches"
+                />
+                <span className="mx-toggle-track" aria-hidden="true" />
+              </label>
+            </div>
+
+            <div className="mx-filter">
+              <label htmlFor="ai-matches-checkbox" className="mx-filter-label">
+                AI matches
+              </label>
+              <label className="mx-toggle">
+                <input
+                  type="checkbox"
+                  id="ai-matches-checkbox"
+                  checked={useAIMatches}
+                  onChange={onAIMatchesChanged}
+                  aria-label="Use AI generated matches"
                 />
                 <span className="mx-toggle-track" aria-hidden="true" />
               </label>
