@@ -10,11 +10,12 @@ A full-stack social matching platform for gamers — find local or online gaming
 |-------|-----------|
 | Frontend | React
 | Backend | Go |
-| Database | PostgreSQL with `cube` + `earthdistance` extensions |
+| Database | PostgreSQL with `cube`, `earthdistance`, and `pgvector` extensions |
 | Auth | JWT + bcrypt |
 | Real-time | WebSocket (native Go `gorilla/websocket`) |
 | GraphQL | `gqlgen` (queries, mutations, subscriptions) |
 | Containerisation | Docker + Docker Compose |
+| AI Matching | Ollama embeddings + PostgreSQL `pgvector` search |
 
 ---
 
@@ -36,11 +37,19 @@ A full-stack social matching platform for gamers — find local or online gaming
 - Proximity filtering uses PostgreSQL's `earthdistance` extension for efficient GPS-based distance calculation — users set a max radius, only matches within it are surfaced
 - Results ranked by match score, strongest first — up to 10 recommendations at a time
 - Dismissed matches never re-appear
+- Matches page supports switching between the classic rule-based feed and AI-powered recommendations
+- Nearby-only filtering works with either recommendation mode
 
 ### Location
 - Browser Geolocation API captures GPS coordinates
 - City-based fallback via autocomplete picker
 - Radius-based filtering: users specify how far away a match can be
+
+### AI Matching
+- Profile updates trigger background embedding generation from the user's bio and interests
+- Semantic recommendations are stored and queried with PostgreSQL `pgvector`
+- AI recommendations use vector similarity first, then still respect product rules like shared language, local/online compatibility, dismissed users, pending requests, and existing connections
+- Embedding failures degrade gracefully, so normal profile updates still succeed
 
 ### Connections
 - Send, accept, or dismiss connection requests
@@ -79,11 +88,14 @@ docker compose up --build
 
 * App available at **http://localhost:3000**
 * Docker automatically populates the database with 200 dummy users
+* PostgreSQL is initialised with `cube`, `earthdistance`, and `vector` extensions
 * If you want to use dummy user, easiest is:
   * Email: `john@john.com`
   * Password: `password123`
   * Rest of the dummy users have same password, but email in format of **user`id`@example.com**
     * Replace `id` with `1-200` number
+
+For the AI recommendation flow, the backend expects an Ollama embedding endpoint to be available. If Ollama is not running, profile updates still work and the standard recommendation algorithm remains available.
 
 If you prefer to register yourself, you should be aware of the data that was used in pre-populating database with users, by using combination of data points mentioned below, you can quarantee database has suitable matches for you.
 
@@ -157,4 +169,3 @@ Real-time functionality is partially implemented via GraphQL subscriptions — s
 The GraphQL playground can be accessed at **http://localhost:8080**, if you want to test GraphQL functionality, check `GraphQL-queries.md` for more information.
 
 ---
-
