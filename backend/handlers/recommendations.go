@@ -63,7 +63,7 @@ func GetRecommendations(db *sql.DB) http.HandlerFunc {
 			}
 		}
 
-		// Prints vector and location distance for the recommendation
+		//Prints vector and location distance for the recommendation
 		// fmt.Println("Sending Normal Distance data:")
 		// for _, targetID := range recommendations {
 		// 	vectordistance, err := database.GetVectorDistance(db, userid, targetID)

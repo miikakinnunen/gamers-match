@@ -212,16 +212,9 @@ func GetEmbedRecommendations(db *sql.DB, userID int) ([]int, error) {
 
 func GetEmbedRecommendationsByRadius(db *sql.DB, userID int) ([]int, error) {
 
-	usr, err := GetUserData(db, userID)
-	if err != nil {
-		return nil, fmt.Errorf("error retrieving userdata: %w", err)
-	}
-
-	radius := usr.Radius * 1000
-
 	query := `
 	WITH me AS (
-		SELECT ue.embedding, u.local, u.online, u.city, ul.latitude, ul.longitude
+		SELECT ue.embedding, u.local, u.online, u.city, ul.latitude, ul.longitude, u.radius
 		FROM users u
 		JOIN user_embedding ue ON u.id = ue.user_id
 		JOIN user_location ul ON ul.user_id = u.id
@@ -242,7 +235,7 @@ func GetEmbedRecommendationsByRadius(db *sql.DB, userID int) ([]int, error) {
 			AND ul2.latitude IS NOT NULL
 			AND ul2.longitude IS NOT NULL
 			AND (
-			earth_distance(ll_to_earth(ul2.latitude, ul2.longitude), ll_to_earth(me.latitude, me.longitude)) <= $2
+			earth_distance(ll_to_earth(ul2.latitude, ul2.longitude), ll_to_earth(me.latitude, me.longitude)) <= (me.radius * 1000)
 		)
 		) sub
 		WHERE sub.distance < 0.35
@@ -282,7 +275,7 @@ func GetEmbedRecommendationsByRadius(db *sql.DB, userID int) ([]int, error) {
 	LIMIT 10;
 	`
 
-	rows, err := db.Query(query, userID, radius)
+	rows, err := db.Query(query, userID)
 	if err != nil {
 		if pqErr, ok := err.(*pq.Error); ok {
 			fmt.Printf("PG ERROR: %s\nDETAIL: %s\nHINT: %s\nPOSITION: %s\n",

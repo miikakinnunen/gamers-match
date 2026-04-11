@@ -8,13 +8,6 @@ import (
 func GetRecommendationsByRadius(db *sql.DB, user_id int) ([]int, error) {
 	var recommendations []int
 
-	usr, err := GetUserData(db, user_id)
-	if err != nil {
-		return nil, fmt.Errorf("error retrieving userdata: %w", err)
-	}
-
-	radius := usr.Radius * 1000
-	////
 	rows, err := db.Query(`
 		SELECT u2.id
 		FROM users u
@@ -33,7 +26,7 @@ func GetRecommendationsByRadius(db *sql.DB, user_id int) ([]int, error) {
 		)
 		AND d.dismissed_id IS NULL
 		AND ulo2.latitude IS NOT NULL
-		AND earth_distance(ll_to_earth(ulo2.latitude, ulo2.longitude), ll_to_earth(ulo1.latitude, ulo1.longitude)) <= $2
+		AND earth_distance(ll_to_earth(ulo2.latitude, ulo2.longitude), ll_to_earth(ulo1.latitude, ulo1.longitude)) <= (u.radius * 1000)
 		AND (
 				(u.local = TRUE AND u2.local = TRUE) 
 				OR (u.online = TRUE AND u2.online = TRUE)
@@ -41,7 +34,7 @@ func GetRecommendationsByRadius(db *sql.DB, user_id int) ([]int, error) {
 		GROUP BY u2.id
 		ORDER BY COUNT(ui2.interest_id) DESC
 		LIMIT 10
-	`, user_id, radius)
+	`, user_id)
 
 	if err != nil {
 		return nil, fmt.Errorf("unable to query recommendations: %w", err)
