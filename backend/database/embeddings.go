@@ -203,7 +203,6 @@ func GetEmbedRecommendations(db *sql.DB, userID int) ([]int, error) {
 	}
 
 	if err := rows.Err(); err != nil {
-		fmt.Println("error 3")
 		return nil, err
 	}
 
@@ -300,7 +299,6 @@ func GetEmbedRecommendationsByRadius(db *sql.DB, userID int) ([]int, error) {
 		recommendations = append(recommendations, id)
 	}
 	if err := rows.Err(); err != nil {
-		fmt.Println("error 3")
 		return nil, err
 	}
 

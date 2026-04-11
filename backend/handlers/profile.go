@@ -46,7 +46,6 @@ func UpdateProfileHandler(db *sql.DB) http.HandlerFunc {
 			http.Error(w, "Invalid request payload", http.StatusBadRequest)
 			return
 		}
-		fmt.Println(profileRequest)
 
 		jwtmap := getJWTMap(w, r)
 		if jwtmap == nil {
@@ -88,7 +87,7 @@ func UpdateProfileHandler(db *sql.DB) http.HandlerFunc {
 				log.Printf("Background Warning: Failed to generate combined text: %v\n", err)
 				return
 			}
-			fmt.Println("COMBINED EMBEDDINGS: ", combinedText)
+
 			embedding, err := database.GenerateEmbeddings(combinedText)
 			if err != nil {
 				log.Printf("Background Warning: Failed to generate embedding: %v\n", err)
