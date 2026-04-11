@@ -178,8 +178,8 @@ func GenerateRandoms(db *sql.DB) {
 		}
 		profiledone := true
 
-		// Generate random location within 4000 km radius
-		latitude, longitude := randomLocationWithinRadius(r, 1000)
+		// Generate random location within 200 km radius
+		latitude, longitude := randomLocationWithinRadius(r, 200)
 
 		if i == 0 {
 			email = "john@john.com"

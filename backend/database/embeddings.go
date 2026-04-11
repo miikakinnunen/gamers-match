@@ -138,7 +138,7 @@ func GetEmbedRecommendations(db *sql.DB, userID int) ([]int, error) {
 			WHERE ue.user_id != $1
 			AND ue.embedding IS NOT NULL
 		) sub
-		WHERE sub.distance < 0.25
+		WHERE sub.distance < 0.35
 		ORDER BY sub.distance
 		LIMIT 100
 	)
@@ -206,7 +206,148 @@ func GetEmbedRecommendations(db *sql.DB, userID int) ([]int, error) {
 		fmt.Println("error 3")
 		return nil, err
 	}
-	fmt.Println("returning recommendations: ", recommendations)
 
 	return recommendations, nil
+}
+
+func GetEmbedRecommendationsByRadius(db *sql.DB, userID int) ([]int, error) {
+
+	usr, err := GetUserData(db, userID)
+	if err != nil {
+		return nil, fmt.Errorf("error retrieving userdata: %w", err)
+	}
+
+	radius := usr.Radius * 1000
+
+	query := `
+	WITH me AS (
+		SELECT ue.embedding, u.local, u.online, u.city, ul.latitude, ul.longitude
+		FROM users u
+		JOIN user_embedding ue ON u.id = ue.user_id
+		JOIN user_location ul ON ul.user_id = u.id
+		WHERE u.id = $1 AND ue.embedding IS NOT NULL
+	),
+	candidates AS (
+		SELECT *
+		FROM (
+			SELECT 
+				ue.user_id,
+				(ue.embedding <=> me.embedding) AS distance,
+				ul2.latitude, ul2.longitude
+			FROM user_embedding ue
+			JOIN user_location ul2 ON ul2.user_id = ue.user_id
+			CROSS JOIN me
+			WHERE ue.user_id != $1
+			AND ue.embedding IS NOT NULL
+			AND ul2.latitude IS NOT NULL
+			AND ul2.longitude IS NOT NULL
+			AND (
+			earth_distance(ll_to_earth(ul2.latitude, ul2.longitude), ll_to_earth(me.latitude, me.longitude)) <= $2
+		)
+		) sub
+		WHERE sub.distance < 0.35
+		ORDER BY sub.distance
+		LIMIT 100
+	)
+	SELECT u.id
+	FROM candidates c
+	JOIN users u ON u.id = c.user_id
+	JOIN me ON true
+	WHERE
+		NOT EXISTS (
+			SELECT 1 FROM dismisses d
+			WHERE d.user_id = $1 AND d.dismissed_id = u.id
+		)
+		AND NOT EXISTS (
+			SELECT 1 FROM connections c2
+			WHERE (c2.user_id = $1 AND c2.connected_user_id = u.id)
+			OR (c2.user_id = u.id AND c2.connected_user_id = $1)
+		)
+		AND NOT EXISTS (
+			SELECT 1 FROM connection_requests cr
+			WHERE (cr.requester_id = $1 AND cr.recipient_id = u.id)
+			OR (cr.requester_id = u.id AND cr.recipient_id = $1)
+		)
+		AND EXISTS (
+			SELECT 1
+			FROM user_languages ul1
+			JOIN user_languages ul2 ON ul1.language_id = ul2.language_id
+			WHERE ul1.user_id = $1 AND ul2.user_id = u.id
+		)
+		AND (
+			(u.local = TRUE AND me.local = TRUE)
+			OR (u.online = TRUE AND me.online = TRUE)
+		)
+	ORDER BY c.distance ASC
+	LIMIT 10;
+	`
+
+	rows, err := db.Query(query, userID, radius)
+	if err != nil {
+		if pqErr, ok := err.(*pq.Error); ok {
+			fmt.Printf("PG ERROR: %s\nDETAIL: %s\nHINT: %s\nPOSITION: %s\n",
+				pqErr.Message,
+				pqErr.Detail,
+				pqErr.Hint,
+				pqErr.Position,
+			)
+		}
+		return nil, fmt.Errorf("failed to query recommendations: %w", err)
+	}
+	defer rows.Close()
+
+	var recommendations []int
+
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			fmt.Println("SCAN ERROR:", err)
+			return nil, err
+		}
+		recommendations = append(recommendations, id)
+	}
+	if err := rows.Err(); err != nil {
+		fmt.Println("error 3")
+		return nil, err
+	}
+
+	return recommendations, nil
+}
+
+// Debug helper - Currently not in use
+func GetVectorDistance(db *sql.DB, me_id, target_id int) (float64, error) {
+	var distance float64
+
+	query := `
+        SELECT (ue1.embedding <=> ue2.embedding) AS distance
+        FROM user_embedding ue1, user_embedding ue2
+        WHERE ue1.user_id = $1 
+        AND ue2.user_id = $2
+    `
+
+	err := db.QueryRow(query, me_id, target_id).Scan(&distance)
+	if err != nil {
+		return 0, fmt.Errorf("error retrieving userdata: %w", err)
+	}
+
+	return distance, nil
+}
+
+// Debug helper - Currently not in use
+func GetLocationDistance(db *sql.DB, me_id, target_id int) (float64, error) {
+	var distance float64
+
+	query := `
+        SELECT (earth_distance(ll_to_earth(ul2.latitude, ul2.longitude), ll_to_earth(ul1.latitude, ul1.longitude))) AS distance
+        FROM user_location ul1, user_location ul2
+        WHERE ul1.user_id = $1 
+        AND ul2.user_id = $2
+    `
+
+	err := db.QueryRow(query, me_id, target_id).Scan(&distance)
+	if err != nil {
+		return 0, fmt.Errorf("error retrieving userdata: %w", err)
+	}
+
+	return distance, nil
 }

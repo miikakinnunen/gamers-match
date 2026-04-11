@@ -353,7 +353,6 @@ func UserProfileHandler(db *sql.DB) http.HandlerFunc {
 		pathParts := strings.Split(r.URL.Path, "/")
 		var profileID int
 		var err error
-		fmt.Println("Profile ID: ", profileID)
 
 		if len(pathParts) > 2 {
 			profileID, err = strconv.Atoi(pathParts[2])

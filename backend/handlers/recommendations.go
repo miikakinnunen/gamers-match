@@ -30,36 +30,31 @@ func GetRecommendations(db *sql.DB) http.HandlerFunc {
 
 		nearby := r.URL.Query().Get("nearby") == "true"
 
-		commonElements := func(arr1, arr2 []int) []int {
-			elementsToKeep := make(map[int]bool)
-			for _, val := range arr2 {
-				elementsToKeep[val] = true
-			}
+		// commonElements := func(arr1, arr2 []int) []int {
+		// 	elementsToKeep := make(map[int]bool)
+		// 	for _, val := range arr2 {
+		// 		elementsToKeep[val] = true
+		// 	}
 
-			var result []int
-			for _, val := range arr1 {
-				if elementsToKeep[val] {
-					result = append(result, val)
-					if len(result) == 10 {
-						break
-					}
-				}
-			}
-			return result
-		}
+		// 	var result []int
+		// 	for _, val := range arr1 {
+		// 		if elementsToKeep[val] {
+		// 			result = append(result, val)
+		// 			if len(result) == 10 {
+		// 				break
+		// 			}
+		// 		}
+		// 	}
+		// 	return result
+		// }
 
 		var recommendations []int
 
 		if nearby {
 			recommendations, err = database.GetRecommendationsByRadius(db, userid)
 			if err != nil {
+				fmt.Println("Error: ", err)
 				http.Error(w, "Error fetching recommendations", http.StatusInternalServerError)
-			}
-			nu, err := database.GetNearbyUsers(db, userid)
-			if err != nil {
-				fmt.Println(err)
-			} else {
-				recommendations = commonElements(recommendations, nu)
 			}
 		} else {
 			recommendations, err = database.GetRecommendations(db, userid)
@@ -67,6 +62,26 @@ func GetRecommendations(db *sql.DB) http.HandlerFunc {
 				http.Error(w, "Error fetching recommendations", http.StatusInternalServerError)
 			}
 		}
+
+		// Prints vector and location distance for the recommendation
+		// fmt.Println("Sending Normal Distance data:")
+		// for _, targetID := range recommendations {
+		// 	vectordistance, err := database.GetVectorDistance(db, userid, targetID)
+		// 	if err != nil {
+		// 		fmt.Printf("Vector Distance error for User %d: %v\n", targetID, err)
+		// 		continue
+		// 	}
+		// 	locationdistance, err := database.GetLocationDistance(db, userid, targetID)
+		// 	if err != nil {
+		// 		fmt.Printf("Location Distance error for User %d: %v\n", targetID, err)
+		// 		continue
+		// 	}
+		// 	locationdistance = locationdistance / 1000
+		// 	fmt.Printf("Vector Distance %f between user %d\n", vectordistance, targetID)
+		// 	fmt.Printf("Location Distance %f between user %d\n", locationdistance, targetID)
+		// 	fmt.Println()
+		// }
+		// fmt.Println()
 
 		w.Header().Set("Content-Type", "application/json")
 		err = json.NewEncoder(w).Encode(recommendations)
@@ -96,36 +111,12 @@ func GetEmbedRecommendations(db *sql.DB) http.HandlerFunc {
 
 		nearby := r.URL.Query().Get("nearby") == "true"
 
-		commonElements := func(arr1, arr2 []int) []int {
-			elementsToKeep := make(map[int]bool)
-			for _, val := range arr2 {
-				elementsToKeep[val] = true
-			}
-
-			var result []int
-			for _, val := range arr1 {
-				if elementsToKeep[val] {
-					result = append(result, val)
-					if len(result) == 10 {
-						break
-					}
-				}
-			}
-			return result
-		}
-
 		var recommendations []int
 
 		if nearby {
-			recommendations, err = database.GetRecommendationsByRadius(db, userid)
+			recommendations, err = database.GetEmbedRecommendationsByRadius(db, userid)
 			if err != nil {
 				http.Error(w, "Error fetching recommendations", http.StatusInternalServerError)
-			}
-			nu, err := database.GetNearbyUsers(db, userid)
-			if err != nil {
-				fmt.Println(err)
-			} else {
-				recommendations = commonElements(recommendations, nu)
 			}
 		} else {
 			recommendations, err = database.GetEmbedRecommendations(db, userid)
@@ -133,6 +124,26 @@ func GetEmbedRecommendations(db *sql.DB) http.HandlerFunc {
 				http.Error(w, "Error fetching recommendations", http.StatusInternalServerError)
 			}
 		}
+
+		// Prints vector and earth distance for the recommendation
+		// fmt.Println("Sending Embed Distance data:")
+		// for _, targetID := range recommendations {
+		// 	vectordistance, err := database.GetVectorDistance(db, userid, targetID)
+		// 	if err != nil {
+		// 		fmt.Printf("Vector Distance error for User %d: %v\n", targetID, err)
+		// 		continue
+		// 	}
+		// 	locationdistance, err := database.GetLocationDistance(db, userid, targetID)
+		// 	if err != nil {
+		// 		fmt.Printf("Location Distance error for User %d: %v\n", targetID, err)
+		// 		continue
+		// 	}
+		// 	locationdistance = locationdistance / 1000
+		// 	fmt.Printf("Vector Distance %f between user %d\n", vectordistance, targetID)
+		// 	fmt.Printf("Location Distance %f between user %d\n", locationdistance, targetID)
+		// 	fmt.Println()
+		// }
+		// fmt.Println()
 
 		w.Header().Set("Content-Type", "application/json")
 		err = json.NewEncoder(w).Encode(recommendations)

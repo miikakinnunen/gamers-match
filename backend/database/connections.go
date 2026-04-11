@@ -197,5 +197,15 @@ func AccessCheck(db *sql.DB, userid, profileid int) (bool, error) {
 		}
 	}
 
+	recommendations, err = GetEmbedRecommendationsByRadius(db, userid)
+	if err != nil {
+		return false, fmt.Errorf("error getting embedded recommendations by radius while checking access: %w", err)
+	}
+	for _, recommendation := range recommendations {
+		if recommendation == profileid {
+			return true, nil
+		}
+	}
+
 	return false, nil
 }
