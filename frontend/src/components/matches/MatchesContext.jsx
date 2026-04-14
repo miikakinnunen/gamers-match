@@ -11,7 +11,8 @@ export const MatchesProvider = ({ children }) => {
   const [loading, setLoading] = useState(true); // State to manage loading status
   const [showNearbyOnly, setShowNearbyOnly] = useState(false);
   const [useAIMatches, setUseAIMatches] = useState(false);
-  const hasFetchedMatches = useRef(false); // Ref to track if profile has been fetched
+  const [matchDataVersion, setMatchDataVersion] = useState(0);
+  //const hasFetchedMatches = useRef(false); // Ref to track if profile has been fetched
   const { setIsUnauthorized } = useAuth(); // Access setIsUnauthorized from AuthContext to handle auth state update
   //fetch the profile data
   const fetchMatches = useCallback(async (nearby = showNearbyOnly, useAI = useAIMatches) => {
@@ -32,28 +33,29 @@ export const MatchesProvider = ({ children }) => {
       console.error('Failed to fetch matches:', error);
     } finally {
       setLoading(false); // Set loading to false after fetching
-      hasFetchedMatches.current = true;
+      //hasFetchedMatches.current = true;
     }
-  }, [setIsUnauthorized, showNearbyOnly, useAIMatches]);
+  }, [setIsUnauthorized]);
 
   
   // Effect to fetch the profile when the component mounts
-  useEffect(() => {
-    const isAuthenticated = () => {
-      //check if a valid token exists in localStorage
-      return localStorage.getItem('token');
-    };
-    if (isAuthenticated() && !hasFetchedMatches.current) {
-      fetchMatches(false, false); //fetch matches if authenticated and not already fetched
-    } else {
-      setLoading(false);
-    }
-  }, [fetchMatches]);
-  // Function to clear profile data
+  // useEffect(() => {
+  //   const isAuthenticated = () => {
+  //     //check if a valid token exists in localStorage
+  //     return localStorage.getItem('token');
+  //   };
+  //   if (isAuthenticated() && !hasFetchedMatches.current) {
+  //     fetchMatches(false, false); //fetch matches if authenticated and not already fetched
+  //   } else {
+  //     setLoading(false);
+  //   }
+  // }, [fetchMatches]);
+  // // Function to clear profile data
   const clearMatches = () => {
     setMatches(null); // Reset profile data
     setLoading(true); // Set loading to true for potential future fetches
-    hasFetchedMatches.current = false; // Mark profile as not fetched
+    setMatchDataVersion((currentVersion) => currentVersion + 1);
+    //hasFetchedMatches.current = false; // Mark profile as not fetched
   };
 
   return (
@@ -67,6 +69,7 @@ export const MatchesProvider = ({ children }) => {
         fetchMatches,
         showNearbyOnly,
         useAIMatches,
+        matchDataVersion,
       }}
     >
       {children}

@@ -308,14 +308,19 @@ const styles = `
 
 const MatchItem = ({ id }) => {
   const [matchData, setMatchData] = useState(null);
-  const { fetchMatches } = useMatches();
+  const { fetchMatches, matchDataVersion } = useMatches();
   const [showModal, setShowModal] = useState(false);
 
   const handleOpenModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchMatchData = async () => {
+      setMatchData(null);
+      setShowModal(false);
+
       try {
         const [bioResponse, profileResponse] = await Promise.all([
           axiosInstance.get(`${URL}/users/${id}/bio`, { withCredentials: true }),
@@ -325,7 +330,9 @@ const MatchItem = ({ id }) => {
           ...bioResponse.data,
           ...profileResponse.data,
         };
-        setMatchData(response);
+        if (isMounted) {
+          setMatchData(response);
+        }
       } catch (error) {
         if (error.response) {
           if (error.response.status === 401) {
@@ -335,8 +342,13 @@ const MatchItem = ({ id }) => {
         }
       }
     };
+
     fetchMatchData();
-  }, [id]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id, matchDataVersion]);
 
   const handleSendConnReq = async (e) => {
     e.preventDefault();

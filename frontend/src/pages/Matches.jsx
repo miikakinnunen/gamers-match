@@ -1,5 +1,5 @@
 // Mtaches page show matches recommended by the system
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useMatches } from "../components/matches/MatchesContext";
 import MatchItem from '../components/matches/MatchItem';
 import { useProfile } from '../components/profile/ProfileContext';
@@ -227,6 +227,10 @@ const styles = `
 `;
 
 const Matches = () => {
+    useEffect(() => {
+    // This WILL run every time you navigate to the Matches page
+    fetchMatches();
+  }, []); // Empty array means "on mount" of THIS page
   const {isProfileComplete} =useProfile();
   const { matches, fetchMatches, showNearbyOnly, useAIMatches } = useMatches();
   if(!isProfileComplete) return <ProfileCompletePrompt/>;
@@ -239,6 +243,8 @@ const Matches = () => {
   const onAIMatchesChanged = async (cb) => {
     fetchMatches(showNearbyOnly, cb.target.checked);
   }
+
+  
 
 
 
