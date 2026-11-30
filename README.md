@@ -143,29 +143,8 @@ If you prefer to register yourself, you should be aware of the data that was use
 
 ## API
 
-The backend exposes **both a REST API and a GraphQL API** simultaneously from the same Go server.
+The [API reference](docs/api.md) covers REST endpoints, authentication, request and response formats, and the chat WebSocket.
 
-### REST
-Designed to be intentionally generic and unopinionated — each endpoint returns a focused slice of data (user, profile, bio), so clients combine only what they need. Unauthorised or not-found requests always return `HTTP 404` rather than `HTTP 403` to avoid leaking whether a profile exists.
-
-### GraphQL
-Added as a second interface optimised for mobile clients, where reducing the number of requests and payload size matters. The REST API is intentionally split across `/recommendations` (IDs only), `/users/{id}` (name + picture), `/users/{id}/bio`, and `/users/{id}/profile` — meaning a recommendations screen requires fetching IDs first, then at least 2 more requests per user. GraphQL collapses this into a single query:
-
-```graphql
-query {
-  recommendations {
-    name
-    profilepic
-    bio { languages interests city }
-    profile { aboutme }
-  }
-}
-```
-
-Supports queries for `user`, `bio`, `profile`, `me`, `myBio`, `myProfile`, `recommendations`, and `connections`.
-
-Real-time functionality is partially implemented via GraphQL subscriptions — specifically connectionRequestReceived, which pushes an event with the sender's details and status when a connection request is received. Chat real-time functionality remains on the WebSocket REST endpoint.
-
-The GraphQL playground can be accessed at **http://localhost:8080**, if you want to test GraphQL functionality, check `GraphQL-queries.md` for more information.
+Start the backend with `-d` as its first argument to enable the GraphQL API and Playground. See the [GraphQL examples](GraphQL-queries.md) and [schema](backend/graph/schema.graphqls).
 
 ---

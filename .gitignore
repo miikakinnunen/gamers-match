@@ -1,1 +1,6 @@
 .continue/
+/.aws/
+/.codex
+.DS_Store
+front-ana-map.md
+front-ana.md

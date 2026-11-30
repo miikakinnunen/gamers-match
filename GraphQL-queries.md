@@ -214,7 +214,7 @@ mutation{
 
 ### Connection request
 
-- To test this, login to an account that is expecting the connection request and execute the following query in Playground tab which sets up a subscription for the incoming connection requests from other users:
+Log in to the receiving account through the REST API so the browser has the session cookie. Run this subscription in the Playground, which connects to `/query`. A separate WebSocket client must include the REST session cookie in its upgrade request. See the [API reference](docs/api.md#graphql).
 
 subscription {
   connectionRequestReceived {
@@ -226,5 +226,5 @@ subscription {
   }
 }
 
-- Now open up another browser tab, navigate to playground and here login to one of the other accounts and send connection request to the user that is expecting it on subscription OR open a incognito tab, login to other accounts from http://localhost:3000 and send a connection request from there. If done right, the user subscriping for connection requests should receive an notification on the playground tab that is listening it.
+From a separate browser session, sign in as another user at `http://localhost:3000` and send the receiving account a connection request. The subscription should receive the sender's details and request status.
 

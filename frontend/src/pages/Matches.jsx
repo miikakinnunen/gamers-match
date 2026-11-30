@@ -228,9 +228,8 @@ const styles = `
 
 const Matches = () => {
     useEffect(() => {
-    // This WILL run every time you navigate to the Matches page
     fetchMatches();
-  }, []); // Empty array means "on mount" of THIS page
+  }, []); 
   const {isProfileComplete} =useProfile();
   const { matches, fetchMatches, showNearbyOnly, useAIMatches } = useMatches();
   if(!isProfileComplete) return <ProfileCompletePrompt/>;
